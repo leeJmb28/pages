@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浪LIVE 技術研發中心｜現有AI工具整合流程分享座談會</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              950: '#12081e',
+              900: '#160b24',
+              800: '#241136',
+              700: '#351a4e',
+            },
+            glow: {
+              peach: '#ffb38a',
+              pink: '#f06292',
+              magenta: '#c040ff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base Background & Smooth Typography */
+    html, body {
+      background-color: #160b24;
+      color: #f8f5fc;
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Background Gradient */
+    .ambient-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 85% 20%, rgba(240, 98, 146, 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 15% 85%, rgba(192, 64, 255, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 60% 60%, rgba(255, 179, 138, 0.08), transparent 55%),
+        linear-gradient(160deg, #12081e 0%, #160b24 45%, #241136 100%);
+    }
+
+    /* Subtle SVG Flowing Ribbon Animation */
+    @keyframes ribbonFloat {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.92; }
+      50% { transform: translateY(-10px) scale(1.015); opacity: 1; }
+    }
+
+    @keyframes shimmerPulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 0.98; }
+    }
+
+    .ribbon-wave {
+      animation: ribbonFloat 14s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .ribbon-shimmer {
+      animation: shimmerPulse 8s ease-in-out infinite;
+    }
+
+    /* Glassmorphic Card Surface */
+    .glass-card {
+      background: rgba(28, 14, 44, 0.62);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 24px 60px -15px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Custom Form Inputs */
+    .input-field {
+      background: rgba(15, 7, 26, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .input-field::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #f06292;
+      box-shadow: 0 0 0 3px rgba(240, 98, 146, 0.18);
+      background: rgba(22, 11, 36, 0.85);
+    }
+
+    /* Custom Select Arrow */
+    select.input-field {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffb38a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    /* Radio Card Selected State */
+    .radio-card input:checked + .radio-card-body {
+      border-color: #f06292;
+      background: linear-gradient(135deg, rgba(240, 98, 146, 0.16), rgba(192, 64, 255, 0.12));
+      box-shadow: 0 0 0 1px rgba(240, 98, 146, 0.45);
+    }
+    .radio-card input:checked + .radio-card-body .radio-dot {
+      border-color: #ffb38a;
+      background: #ffb38a;
+      box-shadow: 0 0 10px rgba(255, 179, 138, 0.8);
+    }
+
+    /* Rating Button Active State */
+    .rating-btn {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rating-btn.active {
+      background: linear-gradient(135deg, #ffb38a 0%, #f06292 55%, #c040ff 100%);
+      color: #160b24;
+      border-color: transparent;
+      font-weight: 700;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -6px rgba(240, 98, 146, 0.65);
+    }
+
+    /* Checkbox Pill Active State */
+    .topic-check input:checked + .topic-label {
+      border-color: rgba(255, 179, 138, 0.7);
+      background: rgba(240, 98, 146, 0.15);
+      color: #ffffff;
+    }
+    .topic-check input:checked + .topic-label .check-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Primary Gradient CTA Button */
+    .btn-primary {
+      background: linear-gradient(95deg, #ffb38a 0%, #f06292 48%, #c040ff 100%);
+      background-size: 160% 100%;
+      transition: all 0.3s ease;
+      box-shadow: 0 12px 30px -10px rgba(240, 98, 146, 0.6);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-position: 100% 0;
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px -8px rgba(192, 64, 255, 0.65);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0px);
+    }
+
+    /* Text Gradient Accent */
+    .text-ribbon-gradient {
+      background: linear-gradient(90deg, #ffb38a 0%, #f06292 55%, #d685ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #12081e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3d2159;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5a3282;
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen relative antialiased selection:bg-pink-500/30 selection:text-white">
+
+  <!-- Flowing Warm Peach-to-Magenta SVG Ribbon Waves Background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <svg class="absolute w-[140%] h-[120%] -right-[15%] -top-[10%] ribbon-wave" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="ribbonMain" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#6b21a8" stop-opacity="0" />
+          <stop offset="30%" stop-color="#c040ff" stop-opacity="0.55" />
+          <stop offset="65%" stop-color="#f06292" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#ffb38a" stop-opacity="0.95" />
+        </linearGradient>
+        <linearGradient id="ribbonSecondary" x1="10%" y1="80%" x2="95%" y2="10%">
+          <stop offset="0%" stop-color="#3b0764" stop-opacity="0" />
+          <stop offset="40%" stop-color="#9333ea" stop-opacity="0.35" />
+          <stop offset="75%" stop-color="#ec4899" stop-opacity="0.5" />
+          <stop offset="100%" stop-color="#ffcba4" stop-opacity="0.4" />
+        </linearGradient>
+        <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="14" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="heavyGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="36" />
+        </filter>
+      </defs>
+
+      <!-- Deep Ambient Glow Layer -->
+      <path d="M-80 680 C 260 660, 480 610, 680 430 C 880 250, 1080 140, 1480 60" stroke="url(#ribbonMain)" stroke-width="58" stroke-linecap="round" filter="url(#heavyGlow)" opacity="0.42" />
+
+      <!-- Flowing Silk Ribbon Strokes -->
+      <g filter="url(#softGlow)" class="ribbon-shimmer">
+        <path d="M-100 710 C 250 690, 500 630, 710 440 C 920 250, 1110 155, 1490 80" stroke="url(#ribbonMain)" stroke-width="3.5" stroke-linecap="round" opacity="0.9" />
+        <path d="M-60 730 C 290 670, 520 590, 730 410 C 940 230, 1140 130, 1500 55" stroke="url(#ribbonMain)" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+        <path d="M-120 670 C 220 710, 470 650, 690 465 C 910 280, 1120 185, 1470 110" stroke="url(#ribbonSecondary)" stroke-width="6" stroke-linecap="round" opacity="0.55" />
+        <path d="M0 760 C 310 720, 560 620, 760 445 C 960 270, 1160 150, 1480 95" stroke="url(#ribbonSecondary)" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+      </g>
+
+      <!-- Fine Accent Lines -->
+      <path d="M-40 695 C 280 655, 515 605, 725 425 C 935 245, 1125 140, 1485 70" stroke="#ffe4d6" stroke-width="0.9" stroke-linecap="round" opacity="0.65" />
+      <path d="M-80 745 C 270 695, 540 610, 745 435 C 950 260, 1150 170, 1495 100" stroke="#f06292" stroke-width="0.75" stroke-linecap="round" opacity="0.4" />
+    </svg>
+  </div>
+
+  <!-- Main Content Container -->
+  <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-10 sm:py-14 lg:py-16 min-h-screen flex flex-col justify-between">
+    
+    <!-- Desktop Side-by-Side / Mobile Stacked Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      
+      <!-- Left Column: Hero & Event Info -->
+      <section class="lg:col-span-5 lg:sticky lg:top-12 space-y-8">
+        <!-- Brand Label -->
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 backdrop-blur-md">
+          <span class="w-2 h-2 rounded-full bg-glow-peach shadow-[0_0_10px_#ffb38a]"></span>
+          <span class="text-xs sm:text-sm font-medium tracking-wider text-white/90">浪LIVE 技術研發中心</span>
+        </div>
+
+        <!-- Title -->
+        <div class="space-y-4">
+          <h1 class="text-4xl sm:text-5xl font-black tracking-tight leading-[1.18] text-white">
+            現有AI工具整合<br />
+            <span class="text-ribbon-gradient">流程分享座談會</span>
+          </h1>
+          <p class="text-sm sm:text-base text-white/70 leading-relaxed max-w-md">
+            AI 工具申請流程上線半年了，這次透過種子同仁分享與跨組對談，一起盤點各團隊真實的 AI flow 磨合程度與卡點。
+          </p>
+        </div>
+
+        <!-- Event Metadata Cards -->
+        <div class="space-y-3 pt-1">
+          <!-- Date & Time -->
+          <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-glow-peach/20 to-glow-pink/20 border border-white/10 flex items-center justify-center shrink-0 text-glow-peach">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wider text-white/45 font-medium">時間</p>
+              <p class="text-base sm:text-lg font-bold text-white mt-0.5">1/19（二）14:00 - 16:00</p>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-glow-pink/20 to-glow-magenta/20 border border-white/10 flex items-center justify-center shrink-0 text-glow-pink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs uppercase tracking-wider text-white/45 font-medium">地點</p>
+              <p class="text-sm sm:text-base font-bold text-white mt-0.5">A01 會議室（限 24 人・附下午茶）＋ 線上同步</p>
+              <p class="text-xs text-glow-peach/90 mt-1">※ 實體席次有限，請填表以統計下午茶數量</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Sharing Highlights -->
+        <div class="pt-2 space-y-4">
+          <div class="flex items-center gap-3">
+            <h2 class="text-xs font-bold tracking-[0.16em] text-glow-peach uppercase">交流與分享重點</h2>
+            <div class="h-px flex-1 bg-gradient-to-r from-glow-peach/40 to-transparent"></div>
+          </div>
+
+          <ul class="space-y-3 text-sm text-white/80 leading-relaxed">
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-glow-peach mt-2 shrink-0"></span>
+              <span><strong class="text-white font-semibold">實戰工作流：</strong>Spec 拆解、輔助開發、Debug 到 Code Review</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-glow-pink mt-2 shrink-0"></span>
+              <span><strong class="text-white font-semibold">成效與痛點：</strong>哪些環節最省時？哪些流程最卡關？</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-glow-magenta mt-2 shrink-0"></span>
+              <span><strong class="text-white font-semibold">踩坑與實務：</strong>踩過哪些雷？有何推薦的 Prompt 或做法？</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-purple-300 mt-2 shrink-0"></span>
+              <span><strong class="text-white font-semibold">跨組協作：</strong>如何讓 AI 流程在團隊間對接更順暢？</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Right Column: Registration Form Card -->
+      <section class="lg:col-span-7">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 lg:p-9 relative overflow-hidden">
+          <!-- Subtle Top Edge Highlight -->
+          <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-glow-peach/70 to-transparent"></div>
+
+          <!-- Demo Mode Banner (Shown automatically when placeholder URL is unchanged) -->
+          <div id="demoBanner" class="hidden mb-6 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-amber-200 text-xs flex items-center justify-between gap-3">
+            <span class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+              <span><strong>預覽模式</strong>：尚未填入 Google Form 端點，送出後將模擬報名成功畫面。</span>
+            </span>
+            <button type="button" id="openAdminFromBanner" class="underline underline-offset-2 hover:text-white shrink-0">設定教學</button>
+          </div>
+
+          <!-- Form Container -->
+          <div id="formContainer">
+            <div class="mb-7">
+              <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">立即報名</h2>
+              <p class="text-xs sm:text-sm text-white/55 mt-1">填寫約需 1 分鐘，送出後可一鍵加入行事曆。</p>
+            </div>
+
+            <form id="registrationForm" class="space-y-6" novalidate>
+              
+              <!-- 1. 姓名 & 2. Email -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="name" class="block text-sm font-medium text-white/90 mb-2">
+                    姓名 <span class="text-glow-pink">*</span>
+                  </label>
+                  <input type="text" id="name" name="name" required placeholder="請輸入您的姓名"
+                    class="input-field w-full rounded-xl px-4 py-3 text-sm" />
+                </div>
+
+                <div>
+                  <label for="email" class="block text-sm font-medium text-white/90 mb-2">
+                    Email <span class="text-glow-pink">*</span>
+                  </label>
+                  <input type="email" id="email" name="email" required placeholder="name@company.com"
+                    class="input-field w-full rounded-xl px-4 py-3 text-sm" />
+                </div>
+              </div>
+
+              <!-- 3. 所屬團隊 -->
+              <div>
+                <label for="team" class="block text-sm font-medium text-white/90 mb-2">
+                  所屬團隊 <span class="text-glow-pink">*</span>
+                </label>
+                <select id="team" name="team" required class="input-field w-full rounded-xl px-4 py-3 text-sm cursor-pointer">
+                  <option value="" disabled selected class="bg-plum-900 text-white/50">請選擇所屬團隊</option>
+                  <option value="iOS" class="bg-plum-900">iOS</option>
+                  <option value="Android" class="bg-plum-900">Android</option>
+                  <option value="Web / H5" class="bg-plum-900">Web / H5</option>
+                  <option value="Backend" class="bg-plum-900">Backend</option>
+                  <option value="QA" class="bg-plum-900">QA</option>
+                  <option value="SRE" class="bg-plum-900">SRE</option>
+                  <option value="NOC" class="bg-plum-900">NOC</option>
+                  <option value="AI" class="bg-plum-900">AI</option>
+                  <option value="MIS" class="bg-plum-900">MIS</option>
+                  <option value="設計中心" class="bg-plum-900">設計中心</option>
+                  <option value="PM" class="bg-plum-900">PM</option>
+                  <option value="其他" class="bg-plum-900">其他</option>
+                </select>
+              </div>
+
+              <!-- 4. 參與方式 (Radio Cards) -->
+              <div>
+                <span class="block text-sm font-medium text-white/90 mb-2.5">
+                  參與方式 <span class="text-glow-pink">*</span>
+                </span>
+                <div class="grid grid-cols-1 gap-3">
+                  <label class="radio-card cursor-pointer block">
+                    <input type="radio" name="attendance" value="實體出席 A01 會議室（限 24 人，計入下午茶份數）" class="sr-only" required />
+                    <div class="radio-card-body flex items-center gap-3.5 p-4 rounded-xl border border-white/15 bg-white/[0.03] hover:bg-white/[0.06] transition-all">
+                      <span class="radio-dot w-4 h-4 rounded-full border-2 border-white/35 shrink-0 transition-all"></span>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-white">實體出席 A01 會議室（限 24 人，計入下午茶份數）</p>
+                        <p class="text-xs text-white/50 mt-0.5">13:50 起可入場領取下午茶並入座</p>
+                      </div>
+                    </div>
+                  </label>
+
+                  <label class="radio-card cursor-pointer block">
+                    <input type="radio" name="attendance" value="線上會議參與" class="sr-only" required />
+                    <div class="radio-card-body flex items-center gap-3.5 p-4 rounded-xl border border-white/15 bg-white/[0.03] hover:bg-white/[0.06] transition-all">
+                      <span class="radio-dot w-4 h-4 rounded-full border-2 border-white/35 shrink-0 transition-all"></span>
+                      <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-white">線上會議參與</p>
+                        <p class="text-xs text-white/50 mt-0.5">會議連結將於活動前寄送與公告</p>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 5. 目前團隊 AI flow 磨合程度 (1 to 5 interactive selector) -->
+              <div>
+                <span class="block text-sm font-medium text-white/90 mb-2.5">
+                  目前團隊 AI flow 磨合程度 <span class="text-glow-pink">*</span>
+                </span>
+                <input type="hidden" id="ratingValue" name="rating" required />
+                <div class="grid grid-cols-5 gap-2 sm:gap-3" role="radiogroup" aria-label="目前團隊 AI flow 磨合程度">
+                  <button type="button" data-rating="1" class="rating-btn h-12 rounded-xl border border-white/15 bg-white/[0.04] text-white/80 hover:bg-white/[0.1] hover:border-white/30 text-base font-medium">1</button>
+                  <button type="button" data-rating="2" class="rating-btn h-12 rounded-xl border border-white/15 bg-white/[0.04] text-white/80 hover:bg-white/[0.1] hover:border-white/30 text-base font-medium">2</button>
+                  <button type="button" data-rating="3" class="rating-btn h-12 rounded-xl border border-white/15 bg-white/[0.04] text-white/80 hover:bg-white/[0.1] hover:border-white/30 text-base font-medium">3</button>
+                  <button type="button" data-rating="4" class="rating-btn h-12 rounded-xl border border-white/15 bg-white/[0.04] text-white/80 hover:bg-white/[0.1] hover:border-white/30 text-base font-medium">4</button>
+                  <button type="button" data-rating="5" class="rating-btn h-12 rounded-xl border border-white/15 bg-white/[0.04] text-white/80 hover:bg-white/[0.1] hover:border-white/30 text-base font-medium">5</button>
+                </div>
+                <div class="flex justify-between text-xs text-white/45 mt-2 px-1">
+                  <span>1 = 各自摸索</span>
+                  <span>5 = 已融入日常流程</span>
+                </div>
+              </div>
+
+              <!-- 6. 目前最卡的環節 -->
+              <div>
+                <span class="block text-sm font-medium text-white/90 mb-2.5">
+                  目前最卡的環節 <span class="text-white/40 font-normal text-xs">(可複選)</span>
+                </span>
+                <div class="flex flex-wrap gap-2">
+                  <label class="topic-check cursor-pointer">
+                    <input type="checkbox" name="topics" value="Spec 拆解與邊界定義" class="sr-only" />
+                    <span class="topic-label inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.03] text-xs sm:text-sm text-white/75 hover:bg-white/[0.08] transition-all">
+                      <svg class="check-icon w-3.5 h-3.5 text-glow-peach opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Spec 拆解與邊界定義
+                    </span>
+                  </label>
+
+                  <label class="topic-check cursor-pointer">
+                    <input type="checkbox" name="topics" value="日常開發 / Coding / Refactor" class="sr-only" />
+                    <span class="topic-label inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.03] text-xs sm:text-sm text-white/75 hover:bg-white/[0.08] transition-all">
+                      <svg class="check-icon w-3.5 h-3.5 text-glow-peach opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      日常開發 / Coding / Refactor
+                    </span>
+                  </label>
+
+                  <label class="topic-check cursor-pointer">
+                    <input type="checkbox" name="topics" value="Code Review 效率與品質" class="sr-only" />
+                    <span class="topic-label inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.03] text-xs sm:text-sm text-white/75 hover:bg-white/[0.08] transition-all">
+                      <svg class="check-icon w-3.5 h-3.5 text-glow-peach opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Code Review 效率與品質
+                    </span>
+                  </label>
+
+                  <label class="topic-check cursor-pointer">
+                    <input type="checkbox" name="topics" value="測試案例 / QA 自動化" class="sr-only" />
+                    <span class="topic-label inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.03] text-xs sm:text-sm text-white/75 hover:bg-white/[0.08] transition-all">
+                      <svg class="check-icon w-3.5 h-3.5 text-glow-peach opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      測試案例 / QA 自動化
+                    </span>
+                  </label>
+
+                  <label class="topic-check cursor-pointer">
+                    <input type="checkbox" name="topics" value="Debug / Log 分析" class="sr-only" />
+                    <span class="topic-label inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.03] text-xs sm:text-sm text-white/75 hover:bg-white/[0.08] transition-all">
+                      <svg class="check-icon w-3.5 h-3.5 text-glow-peach opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Debug / Log 分析
+                    </span>
+                  </label>
+
+                  <label class="topic-check cursor-pointer">
+                    <input type="checkbox" name="topics" value="資安 / 合規 / AIGC 審查" class="sr-only" />
+                    <span class="topic-label inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.03] text-xs sm:text-sm text-white/75 hover:bg-white/[0.08] transition-all">
+                      <svg class="check-icon w-3.5 h-3.5 text-glow-peach opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      資安 / 合規 / AIGC 審查
+                    </span>
+                  </label>
+
+                  <label class="topic-check cursor-pointer">
+                    <input type="checkbox" name="topics" value="跨組交接流程" class="sr-only" />
+                    <span class="topic-label inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-white/[0.03] text-xs sm:text-sm text-white/75 hover:bg-white/[0.08] transition-all">
+                      <svg class="check-icon w-3.5 h-3.5 text-glow-peach opacity-0 scale-75 transition-all" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      跨組交接流程
+                    </span>
+                  </label>
+                </div>
+
+                <!-- Optional Other Topic Input -->
+                <div class="mt-3">
+                  <input type="text" id="otherTopic" name="otherTopic" placeholder="其他想補充的環節（選填）"
+                    class="input-field w-full rounded-xl px-4 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <!-- 7. 想丟出來討論的問題 / 許願話題 -->
+              <div>
+                <label for="questions" class="block text-sm font-medium text-white/90 mb-2">
+                  想丟出來討論的問題 / 許願話題 <span class="text-white/40 font-normal text-xs">(選填)</span>
+                </label>
+                <textarea id="questions" name="questions" rows="3" placeholder="例如：大家怎麼避免 AI 生成的 Code 在 Review 時花雙倍時間？"
+                  class="input-field w-full rounded-xl px-4 py-3 text-sm resize-none"></textarea>
+              </div>
+
+              <!-- Inline Error Box -->
+              <div id="formError" class="hidden p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs sm:text-sm"></div>
+
+              <!-- Submit Button -->
+              <button type="submit" id="submitBtn"
+                class="btn-primary w-full rounded-xl py-3.5 px-6 text-plum-950 font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                <span id="submitBtnText">送出報名</span>
+                <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Success Confirmation State -->
+          <div id="successScreen" class="hidden py-6 text-center space-y-6">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-glow-peach/25 to-glow-pink/25 border border-glow-peach/40 flex items-center justify-center shadow-[0_0_30px_rgba(240,98,146,0.3)]">
+              <svg class="w-8 h-8 text-glow-peach" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="text-2xl font-bold text-white">報名成功！</h3>
+              <p class="text-sm text-white/65 max-w-sm mx-auto" id="successSubtitle">
+                感謝您的參與，我們已收到您的報名資訊。
+              </p>
+            </div>
+
+            <!-- Summary Receipt -->
+            <div class="text-left p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2.5 text-sm">
+              <div class="flex justify-between gap-4">
+                <span class="text-white/50">活動時間</span>
+                <span class="text-white font-medium text-right">1/19（二）14:00 - 16:00</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-white/50">參與人</span>
+                <span class="text-white font-medium text-right" id="summaryName">-</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-white/50">所屬團隊</span>
+                <span class="text-white font-medium text-right" id="summaryTeam">-</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-white/50">參與方式</span>
+                <span class="text-glow-peach font-medium text-right" id="summaryAttendance">-</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button type="button" id="downloadIcsBtn"
+                class="btn-primary flex-1 rounded-xl py-3 px-5 text-plum-950 font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="3" />
+                  <path d="M16 2v4M8 2v4M3 10h18M12 14v4m0 0-2-2m2 2 2-2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                加入行事曆 (.ics)
+              </button>
+              <button type="button" id="resetFormBtn"
+                class="rounded-xl py-3 px-5 border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-white/85 text-sm font-medium transition-all cursor-pointer">
+                重新填寫
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Subtle Footer with Admin Setup Toggle -->
+    <footer class="mt-14 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
+      <p>© 浪LIVE 技術研發中心｜內部技術交流活動</p>
+      <button type="button" id="openAdminModal" class="hover:text-glow-peach transition-colors underline underline-offset-4 cursor-pointer">
+        管理員設定說明（串接 Google Form 與 Firebase 部署）
+      </button>
+    </footer>
+  </div>
+
+  <!-- Admin Setup Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-7 relative">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">管理員設定與部署說明</h3>
+          <p class="text-xs text-white/55 mt-0.5">只需替換本檔案中 <code class="text-glow-peach">&lt;script&gt;</code> 區塊的設定即可上線</p>
+        </div>
+        <button type="button" id="closeAdminModal" class="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-5 text-sm text-white/80 leading-relaxed">
+        <div>
+          <h4 class="font-semibold text-glow-peach mb-1.5">1. 取得 Google Form 的 formResponse 網址與 entry ID</h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-white/75 text-xs sm:text-sm">
+            <li>打開你的 Google 表單「檢視」頁面。</li>
+            <li>按右鍵「檢查」開啟 DevTools → 切換到 <strong>Network</strong> 分頁。</li>
+            <li>隨便填寫並送出一筆測試資料，找到名為 <code class="px-1.5 py-0.5 rounded bg-white/10 text-glow-peach">formResponse</code> 的請求。</li>
+            <li>複製該請求的 <strong>Request URL</strong>，填入程式碼中的 <code class="px-1.5 py-0.5 rounded bg-white/10 text-white">GOOGLE_FORM_ACTION_URL</code>。</li>
+            <li>在 <strong>Payload / Form Data</strong> 中抄下各題對應的 <code class="px-1.5 py-0.5 rounded bg-white/10 text-white">entry.XXXXXXX</code>，填入 <code class="px-1.5 py-0.5 rounded bg-white/10 text-white">ENTRY_MAP</code>。</li>
+          </ol>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-glow-peach mb-1.5">2. 部署到 Firebase Hosting</h4>
+          <pre class="p-3.5 rounded-xl bg-black/50 border border-white/10 text-xs text-purple-100 overflow-x-auto leading-relaxed"><code>npm install -g firebase-tools
+firebase login
+firebase init hosting   # public 目錄放本檔 index.html
+firebase deploy --only hosting</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Configuration -->
+  <script>
+    /**
+     * =========================================================================
+     * 開發者設定區（部署前請替換以下佔位符）
+     * =========================================================================
+     * 1. GOOGLE_FORM_ACTION_URL:
+     *    將下方替換為您的 Google 表單 POST 端點（結尾通常是 /formResponse）。
+     *    若維持 "YOUR_GOOGLE_FORM_RESPONSE_URL"，頁面會自動以預覽模式運行，方便測試 UI。
+     */
+    const GOOGLE_FORM_ACTION_URL = "YOUR_GOOGLE_FORM_RESPONSE_URL";
+
+    /**
+     * 2. ENTRY_MAP:
+     *    對應 Google 表單各題目的 entry ID（可透過瀏覽器 DevTools Network > Payload 取得）。
+     */
+    const ENTRY_MAP = {
+      name: "entry.100000001",        // 姓名 (簡答)
+      email: "entry.100000002",       // Email (簡答)
+      team: "entry.100000003",        // 所屬團隊 (下拉選單)
+      attendance: "entry.100000004",  // 參與方式 (單選)
+      rating: "entry.100000005",      // 目前團隊 AI flow 磨合程度 (1~5 線性刻度)
+      topics: "entry.100000006",      // 目前最卡的環節 (核取方塊)
+      otherTopic: "entry.100000006.other_option_response", // 「其他」選項文字
+      questions: "entry.100000007"    // 想丟出來討論的問題 / 許願話題 (段落)
+    };
+
+    // 判斷是否處於預覽模式
+    const isDemoMode = !GOOGLE_FORM_ACTION_URL || GOOGLE_FORM_ACTION_URL === "YOUR_GOOGLE_FORM_RESPONSE_URL";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("registrationForm");
+      const formContainer = document.getElementById("formContainer");
+      const successScreen = document.getElementById("successScreen");
+      const formError = document.getElementById("formError");
+      const submitBtn = document.getElementById("submitBtn");
+      const submitBtnText = document.getElementById("submitBtnText");
+      const submitSpinner = document.getElementById("submitSpinner");
+      const demoBanner = document.getElementById("demoBanner");
+
+      // 顯示預覽模式提示條
+      if (isDemoMode) {
+        demoBanner.classList.remove("hidden");
+      }
+
+      // 1–5 互動式評分按鈕邏輯
+      const ratingButtons = document.querySelectorAll(".rating-btn");
+      const ratingInput = document.getElementById("ratingValue");
+      ratingButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.rating;
+          ratingInput.value = val;
+          ratingButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          clearError();
+        });
+      });
+
+      function showError(msg) {
+        formError.textContent = msg;
+        formError.classList.remove("hidden");
+      }
+
+      function clearError() {
+        formError.textContent = "";
+        formError.classList.add("hidden");
+      }
+
+      // 表單送出處理
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearError();
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const team = document.getElementById("team").value;
+        const attendanceEl = form.querySelector('input[name="attendance"]:checked');
+        const attendance = attendanceEl ? attendanceEl.value : "";
+        const rating = ratingInput.value;
+        const selectedTopics = Array.from(form.querySelectorAll('input[name="topics"]:checked')).map((el) => el.value);
+        const otherTopic = document.getElementById("otherTopic").value.trim();
+        const questions = document.getElementById("questions").value.trim();
+
+        // 基礎欄位驗證
+        if (!name || !email || !team || !attendance || !rating) {
+          showError("請完成所有必填欄位（姓名、Email、所屬團隊、參與方式與磨合程度評分）。");
+          return;
+        }
+
+        // Loading 狀態
+        submitBtn.disabled = true;
+        submitBtnText.textContent = "送出中...";
+        submitSpinner.classList.remove("hidden");
+
+        try {
+          if (!isDemoMode) {
+            // 組合 Google Form URLSearchParams Payload
+            const payload = new URLSearchParams();
+            payload.append(ENTRY_MAP.name, name);
+            payload.append(ENTRY_MAP.email, email);
+            payload.append(ENTRY_MAP.team, team);
+            payload.append(ENTRY_MAP.attendance, attendance);
+            payload.append(ENTRY_MAP.rating, rating);
+            selectedTopics.forEach((topic) => payload.append(ENTRY_MAP.topics, topic));
+            if (otherTopic) {
+              payload.append(ENTRY_MAP.topics, "__other_option__");
+              payload.append(ENTRY_MAP.otherTopic, otherTopic);
+            }
+            if (questions) {
+              payload.append(ENTRY_MAP.questions, questions);
+            }
+
+            // 透過 no-cors 送出至 Google Form
+            await fetch(GOOGLE_FORM_ACTION_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+              },
+              body: payload.toString()
+            });
+          } else {
+            // 預覽模式模擬網路延遲
+            await new Promise((resolve) => setTimeout(resolve, 650));
+          }
+
+          // 更新成功畫面摘要
+          document.getElementById("summaryName").textContent = name;
+          document.getElementById("summaryTeam").textContent = team;
+          document.getElementById("summaryAttendance").textContent = attendance;
+          document.getElementById("successSubtitle").textContent = attendance.includes("實體")
+            ? "已為您保留 A01 會議室席次與下午茶份數，1/19 13:50 起可入場。"
+            : "已登記線上參與，會議連結將於活動前寄送與公告。";
+
+          formContainer.classList.add("hidden");
+          demoBanner.classList.add("hidden");
+          successScreen.classList.remove("hidden");
+          successScreen.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (err) {
+          showError("送出時發生錯誤，請稍後再試或直接聯繫主辦同仁。");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtnText.textContent = "送出報名";
+          submitSpinner.classList.add("hidden");
+        }
+      });
+
+      // 重新填寫按鈕
+      document.getElementById("resetFormBtn").addEventListener("click", () => {
+        form.reset();
+        ratingInput.value = "";
+        ratingButtons.forEach((b) => b.classList.remove("active"));
+        clearError();
+        successScreen.classList.add("hidden");
+        formContainer.classList.remove("hidden");
+        if (isDemoMode) demoBanner.classList.remove("hidden");
+      });
+
+      // 加入行事曆 (.ics) 下載功能
+      document.getElementById("downloadIcsBtn").addEventListener("click", () => {
+        const icsContent = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//LangLIVE RD Center//AI Workflow Forum//ZH",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          "BEGIN:VEVENT",
+          "DTSTART;TZID=Asia/Taipei:20270119T140000",
+          "DTEND;TZID=Asia/Taipei:20270119T160000",
+          "SUMMARY:浪LIVE 技術研發中心｜現有AI工具整合流程分享座談會",
+          "LOCATION:A01 會議室（限 24 人・附下午茶）＋ 線上同步",
+          "DESCRIPTION:交流與分享重點：\\n• 實戰工作流：Spec 拆解、輔助開發、Debug 到 Code Review\\n• 成效與痛點：哪些環節最省時？哪些流程最卡關？\\n• 踩坑與實務：踩過哪些雷？有何推薦的 Prompt 或做法？\\n• 跨組協作：如何讓 AI 流程在團隊間對接更順暢？",
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "AI工具整合流程分享座談會_0119.ics";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      // 管理員說明 Modal 開關
+      const adminModal = document.getElementById("adminModal");
+      const openModal = () => {
+        adminModal.classList.remove("hidden");
+        adminModal.classList.add("flex");
+      };
+      const closeModal = () => {
+        adminModal.classList.add("hidden");
+        adminModal.classList.remove("flex");
+      };
+
+      document.getElementById("openAdminModal").addEventListener("click", openModal);
+      document.getElementById("openAdminFromBanner").addEventListener("click", openModal);
+      document.getElementById("closeAdminModal").addEventListener("click", closeModal);
+      adminModal.addEventListener("click", (e) => {
+        if (e.target === adminModal) closeModal();
+      });
+    });
+  </script>
+</body>
+</html>
