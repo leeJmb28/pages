@@ -325,15 +325,6 @@
           <!-- Subtle Top Edge Highlight -->
           <div class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-glow-peach/70 to-transparent"></div>
 
-          <!-- Demo Mode Banner (Shown automatically when placeholder URL is unchanged) -->
-          <div id="demoBanner" class="hidden mb-6 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-amber-200 text-xs flex items-center justify-between gap-3">
-            <span class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-              <span><strong>預覽模式</strong>：尚未填入 Google Form 端點，送出後將模擬報名成功畫面。</span>
-            </span>
-            <button type="button" id="openAdminFromBanner" class="underline underline-offset-2 hover:text-white shrink-0">設定教學</button>
-          </div>
-
           <!-- Form Container -->
           <div id="formContainer">
             <div class="mb-7">
@@ -371,16 +362,16 @@
                   <option value="" disabled selected class="bg-plum-900 text-white/50">請選擇所屬團隊</option>
                   <option value="iOS" class="bg-plum-900">iOS</option>
                   <option value="Android" class="bg-plum-900">Android</option>
-                  <option value="Web / H5" class="bg-plum-900">Web / H5</option>
+                  <option value="MCT" class="bg-plum-900">MCT</option>
+                  <option value="Frontend" class="bg-plum-900">Frontend</option>
                   <option value="Backend" class="bg-plum-900">Backend</option>
-                  <option value="QA" class="bg-plum-900">QA</option>
                   <option value="SRE" class="bg-plum-900">SRE</option>
-                  <option value="NOC" class="bg-plum-900">NOC</option>
+                  <option value="BI" class="bg-plum-900">BI</option>
                   <option value="AI" class="bg-plum-900">AI</option>
-                  <option value="MIS" class="bg-plum-900">MIS</option>
-                  <option value="設計中心" class="bg-plum-900">設計中心</option>
                   <option value="PM" class="bg-plum-900">PM</option>
-                  <option value="其他" class="bg-plum-900">其他</option>
+                  <option value="QA" class="bg-plum-900">QA</option>
+                  <option value="MIS" class="bg-plum-900">MIS</option>
+                  <option value="Security" class="bg-plum-900">Security</option>
                 </select>
               </div>
 
@@ -637,21 +628,21 @@ firebase deploy --only hosting</code></pre>
      *    將下方替換為您的 Google 表單 POST 端點（結尾通常是 /formResponse）。
      *    若維持 "YOUR_GOOGLE_FORM_RESPONSE_URL"，頁面會自動以預覽模式運行，方便測試 UI。
      */
-    const GOOGLE_FORM_ACTION_URL = "YOUR_GOOGLE_FORM_RESPONSE_URL";
+    const GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdvwCVegfHNENuqkOOiUcqQc8HgXtEv2wES5hejEWcFqR2GYg/formResponse";
 
     /**
      * 2. ENTRY_MAP:
      *    對應 Google 表單各題目的 entry ID（可透過瀏覽器 DevTools Network > Payload 取得）。
      */
     const ENTRY_MAP = {
-      name: "entry.100000001",        // 姓名 (簡答)
-      email: "entry.100000002",       // Email (簡答)
-      team: "entry.100000003",        // 所屬團隊 (下拉選單)
-      attendance: "entry.100000004",  // 參與方式 (單選)
-      rating: "entry.100000005",      // 目前團隊 AI flow 磨合程度 (1~5 線性刻度)
-      topics: "entry.100000006",      // 目前最卡的環節 (核取方塊)
-      otherTopic: "entry.100000006.other_option_response", // 「其他」選項文字
-      questions: "entry.100000007"    // 想丟出來討論的問題 / 許願話題 (段落)
+      name: "entry.1167031753",        // 姓名 (簡答)
+      email: "emailAddress",       // Email (簡答)
+      team: "entry.403407582",        // 所屬團隊 (下拉選單)
+      attendance: "entry.1633219389",  // 參與方式 (單選)
+      rating: "entry.240395738",      // 目前團隊 AI flow 磨合程度 (1~5 線性刻度)
+      topics: "entry.1434333168",      // 目前最卡的環節 (核取方塊)
+      otherTopic: "entry.1434333168.other_option_response", // 「其他」選項文字
+      questions: "entry.800850738"    // 想丟出來討論的問題 / 許願話題 (段落)
     };
 
     // 判斷是否處於預覽模式
@@ -665,12 +656,6 @@ firebase deploy --only hosting</code></pre>
       const submitBtn = document.getElementById("submitBtn");
       const submitBtnText = document.getElementById("submitBtnText");
       const submitSpinner = document.getElementById("submitSpinner");
-      const demoBanner = document.getElementById("demoBanner");
-
-      // 顯示預覽模式提示條
-      if (isDemoMode) {
-        demoBanner.classList.remove("hidden");
-      }
 
       // 1–5 互動式評分按鈕邏輯
       const ratingButtons = document.querySelectorAll(".rating-btn");
@@ -762,7 +747,6 @@ firebase deploy --only hosting</code></pre>
             : "已登記線上參與，會議連結將於活動前寄送與公告。";
 
           formContainer.classList.add("hidden");
-          demoBanner.classList.add("hidden");
           successScreen.classList.remove("hidden");
           successScreen.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (err) {
@@ -782,7 +766,6 @@ firebase deploy --only hosting</code></pre>
         clearError();
         successScreen.classList.add("hidden");
         formContainer.classList.remove("hidden");
-        if (isDemoMode) demoBanner.classList.remove("hidden");
       });
 
       // 加入行事曆 (.ics) 下載功能
@@ -826,7 +809,6 @@ firebase deploy --only hosting</code></pre>
       };
 
       document.getElementById("openAdminModal").addEventListener("click", openModal);
-      document.getElementById("openAdminFromBanner").addEventListener("click", openModal);
       document.getElementById("closeAdminModal").addEventListener("click", closeModal);
       adminModal.addEventListener("click", (e) => {
         if (e.target === adminModal) closeModal();
